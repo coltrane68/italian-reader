@@ -14,6 +14,10 @@
       --accent-soft: #dbeafe;
       --border: #e5e7eb;
       --highlight: #fef08a;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
       --font-size: 19px;
     }
     [data-theme="sepia"] {
@@ -25,6 +29,10 @@
       --accent-soft: #fde68a;
       --border: #e2d4b7;
       --highlight: #fcd34d;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
     }
     [data-theme="dark"] {
       --bg: #111827;
@@ -35,6 +43,10 @@
       --accent-soft: #1e3a8a;
       --border: #374151;
       --highlight: #854d0e;
+      --ok: #4ade80;
+      --ok-bg: #14532d;
+      --bad: #f87171;
+      --bad-bg: #7f1d1d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -42,7 +54,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.75;
-      padding-bottom: 110px;
+      padding-bottom: 170px;
       transition: background 0.2s, color 0.2s;
     }
     header {
@@ -87,7 +99,7 @@
       border-radius: 12px;
       font-size: var(--font-size);
     }
-    .chapter-title { font-size: 1.35em; margin-bottom: 14px; font-weight: 700; }
+    .chapter-title { font-size: 1.3em; margin-bottom: 14px; font-weight: 700; }
     .paragraph { margin-bottom: 1.1em; }
     .sentence {
       cursor: pointer;
@@ -97,6 +109,42 @@
     }
     .sentence:hover { background: var(--accent-soft); }
     .sentence.speaking { background: var(--highlight); color: var(--text); }
+    .hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+
+    /* Translation Banner */
+    .translate-bar {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 760px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+      display: none;
+      z-index: 60;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .translate-bar.show { display: block; }
+    .translate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .translate-it { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; font-style: italic; }
+    .translate-en { font-weight: 600; color: var(--text); }
+
+    /* Audio Bar */
     .audio-bar {
       position: fixed;
       bottom: 0;
@@ -114,8 +162,10 @@
       box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
     }
     .speed-group { display: flex; gap: 4px; }
-    .custom-panel { display: none; flex-direction: column; gap: 10px; }
-    .custom-panel.show { display: flex; }
+
+    /* Custom Text & Quiz Panels */
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.show { display: flex; }
     textarea, input[type="text"] {
       width: 100%;
       padding: 10px;
@@ -126,6 +176,34 @@
       font-family: inherit;
       font-size: 1rem;
     }
+    .quiz-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quiz-q { font-size: 1.05rem; font-weight: 700; line-height: 1.45; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--text); font-weight: 700; }
+    .quiz-opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--text); }
+    .quiz-feedback { font-size: 0.9rem; padding: 10px; border-radius: 8px; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok); }
+    .quiz-feedback.bad { background: var(--bad-bg); border: 1px solid var(--bad); }
+    .quiz-score { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+
+    /* Glossary Drawer */
     .glossary-overlay {
       position: fixed;
       inset: 0;
@@ -160,14 +238,13 @@
     .g-word { font-weight: 700; }
     .g-meta { font-size: 0.8rem; color: var(--muted); }
     .g-en { font-size: 0.9rem; text-align: right; }
-    .hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
   </style>
 </head>
-
 <body>
   <header>
     <h1>🇮🇹 Lettore Italiano</h1>
     <div class="top-controls">
+      <button id="btnTranslateToggle" title="Show English translation when tapping a sentence">🇬🇧 Translate: OFF</button>
       <button id="btnFontDec" title="Smaller text">A−</button>
       <button id="btnFontInc" title="Larger text">A+</button>
       <button id="btnTheme">Theme</button>
@@ -179,18 +256,38 @@
     <button class="tab-btn active" data-tab="0">Parte 1</button>
     <button class="tab-btn" data-tab="1">Parte 2</button>
     <button class="tab-btn" data-tab="2">Parte 3</button>
+    <button class="tab-btn" data-tab="quiz">📝 Quiz</button>
     <button class="tab-btn" data-tab="custom">✨ Paste My Own Text</button>
   </nav>
 
   <main>
     <div id="readerView">
-      <p class="hint">Tap any sentence to hear it in Italian. Use the bar below to adjust speed or play continuously.</p>
+      <p class="hint" id="readerHint">Tap any sentence to hear it in Italian. Toggle 🇬🇧 Translate above to reveal English on tap.</p>
       <h2 class="chapter-title" id="chapterTitle"></h2>
       <div id="storyContainer"></div>
     </div>
 
-    <div id="customPanel" class="custom-panel">
+    <div id="quizPanel" class="panel">
+      <div class="quiz-controls">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="q-mode active" data-mode="comp">📖 Story Comprehension</button>
+          <button class="q-mode" data-mode="vocab">🔤 B1 Vocab Drill</button>
+        </div>
+        <span class="quiz-score" id="quizScore">Score: 0 / 0</span>
+      </div>
+      <div id="vocabFilterRow" style="display:none; gap:6px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:0.85rem; color:var(--muted);">Filter:</span>
+        <button class="qv-filter active" data-part="all">All (45)</button>
+        <button class="qv-filter" data-part="1">Part 1</button>
+        <button class="qv-filter" data-part="2">Part 2</button>
+        <button class="qv-filter" data-part="3">Part 3</button>
+      </div>
+      <div id="quizStage"></div>
+    </div>
+
+    <div id="customPanel" class="panel">
       <h2 class="chapter-title">Paste Your Own Italian Text</h2>
+      <p class="hint">Saved locally on this device. Toggle 🇬🇧 Translate ON to translate any tapped sentence automatically.</p>
       <input type="text" id="customTitleInput" placeholder="Chapter title (e.g., Pinocchio — Capitolo 1)" />
       <textarea id="customTextInput" rows="8" placeholder="Paste any adapted Italian text here..."></textarea>
       <div style="display:flex; gap:8px;">
@@ -199,6 +296,15 @@
       </div>
     </div>
   </main>
+
+  <div id="translateBar" class="translate-bar">
+    <div class="translate-header">
+      <span>🇬🇧 English Translation</span>
+      <button id="btnCloseTranslate" style="padding:2px 8px; font-size:0.75rem;">✕</button>
+    </div>
+    <div class="translate-it" id="translateIt"></div>
+    <div class="translate-en" id="translateEn"></div>
+  </div>
 
   <div class="audio-bar">
     <button id="btnPlayAll" class="active">▶ Play All</button>
@@ -228,49 +334,134 @@
       <div id="glossaryList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
-
   <script>
     const CHAPTERS = [
       {
         title: "La patente — Parte 1",
         paragraphs: [
-          "Il giudice D’Andrea era un uomo magro, pallido e molto serio. Prendeva il suo lavoro con grande responsabilità e spesso, di notte, non riusciva a dormire perché pensava ai casi difficili del tribunale.",
-          "Da circa una settimana, sulla sua scrivania c’era un fascicolo che lo preoccupava moltissimo. Non riusciva a trovare una soluzione giusta. Quel fascicolo conteneva una denuncia per diffamazione presentata da un certo Rosario Chiàrchiaro contro due giovani del paese, tra cui il figlio del sindaco.",
-          "Qual era il problema? In tutto il paese circolava una voce terribile: tutti dicevano che Rosario Chiàrchiaro era uno «iettatore», cioè una persona che porta sfortuna. Quando Chiàrchiaro passava per strada, la gente si fermava, cambiava marciapiede o faceva gesti scaramantici di nascosto. Per colpa di questa fama assurda, il pover’uomo aveva perso il lavoro, non aveva più soldi per mantenere la sua famiglia e nessuno voleva più stargli vicino.",
-          "Un giorno, quei due giovani avevano incontrato Chiàrchiaro in piazza e avevano fatto un gesto contro la sfortuna proprio davanti a lui, facendosi vedere da tutti. A quel punto, Chiàrchiaro si era stancato e aveva deciso di portarli in tribunale.",
-          "Il giudice D’Andrea ha riletto le carte ancora una volta e ha sospirato. Sapeva bene che quel processo sarebbe stato un disastro. Se il processo fosse iniziato, nessuno avrebbe mai testimoniato a favore di Chiàrchiaro, perché tutti in paese credevano davvero alla sua sfortuna. I due ragazzi sarebbero stati assolti, e Chiàrchiaro sarebbe stato umiliato ancora di più.",
-          "Così, il giudice ha avuto un’idea: prima di aprire il processo, ha deciso di chiamare Chiàrchiaro nel suo ufficio per parlargli da solo e convincerlo a ritirare la denuncia."
+          [
+            { it: "Il giudice D’Andrea era un uomo magro, pallido e molto serio.", en: "Judge D’Andrea was a thin, pale, and very serious man." },
+            { it: "Prendeva il suo lavoro con grande responsabilità e spesso, di notte, non riusciva a dormire perché pensava ai casi difficili del tribunale.", en: "He took his work with great responsibility and often, at night, he couldn't sleep because he was thinking about difficult court cases." }
+          ],
+          [
+            { it: "Da circa una settimana, sulla sua scrivania c’era un fascicolo che lo preoccupava moltissimo.", en: "For about a week, there had been a case file on his desk that worried him enormously." },
+            { it: "Non riusciva a trovare una soluzione giusta.", en: "He couldn't find a fair solution." },
+            { it: "Quel fascicolo conteneva una denuncia per diffamazione presentata da un certo Rosario Chiàrchiaro contro due giovani del paese, tra cui il figlio del sindaco.", en: "That file contained a defamation lawsuit filed by a certain Rosario Chiàrchiaro against two young men from the town, including the mayor's son." }
+          ],
+          [
+            { it: "Qual era il problema?", en: "What was the problem?" },
+            { it: "In tutto il paese circolava una voce terribile: tutti dicevano che Rosario Chiàrchiaro era uno «iettatore», cioè una persona che porta sfortuna.", en: "A terrible rumor was going around the whole town: everyone said that Rosario Chiàrchiaro was a 'iettatore', meaning a person who brings bad luck." },
+            { it: "Quando Chiàrchiaro passava per strada, la gente si fermava, cambiava marciapiede o faceva gesti scaramantici di nascosto.", en: "When Chiàrchiaro walked down the street, people stopped, crossed to the other pavement, or made superstitious gestures on the sly." },
+            { it: "Per colpa di questa fama assurda, il pover’uomo aveva perso il lavoro, non aveva più soldi per mantenere la sua famiglia e nessuno voleva più stargli vicino.", en: "Because of this absurd reputation, the poor man had lost his job, no longer had money to support his family, and nobody wanted to be near him anymore." }
+          ],
+          [
+            { it: "Un giorno, quei due giovani avevano incontrato Chiàrchiaro in piazza e avevano fatto un gesto contro la sfortuna proprio davanti a lui, facendosi vedere da tutti.", en: "One day, those two young men had run into Chiàrchiaro in the square and made a gesture to ward off bad luck right in front of him, in full view of everyone." },
+            { it: "A quel punto, Chiàrchiaro si era stancato e aveva deciso di portarli in tribunale.", en: "At that point, Chiàrchiaro had had enough and decided to take them to court." }
+          ],
+          [
+            { it: "Il giudice D’Andrea ha riletto le carte ancora una volta e ha sospirato.", en: "Judge D’Andrea reread the papers one more time and sighed." },
+            { it: "Sapeva bene che quel processo sarebbe stato un disastro.", en: "He knew very well that the trial would be a disaster." },
+            { it: "Se il processo fosse iniziato, nessuno avrebbe mai testimoniato a favore di Chiàrchiaro, perché tutti in paese credevano davvero alla sua sfortuna.", en: "If the trial went ahead, no one would ever testify in Chiàrchiaro's favor, because everyone in town truly believed in his bad luck." },
+            { it: "I due ragazzi sarebbero stati assolti, e Chiàrchiaro sarebbe stato umiliato ancora di più.", en: "The two boys would be acquitted, and Chiàrchiaro would be humiliated even further." }
+          ],
+          [
+            { it: "Così, il giudice ha avuto un’idea: prima di aprire il processo, ha deciso di chiamare Chiàrchiaro nel suo ufficio per parlargli da solo e convincerlo a ritirare la denuncia.", en: "So, the judge had an idea: before opening the trial, he decided to summon Chiàrchiaro to his office to speak to him alone and convince him to drop the lawsuit." }
+          ]
         ]
       },
       {
         title: "La patente — Parte 2",
         paragraphs: [
-          "Il giorno dopo, l’usciere ha bussato alla porta dell’ufficio e ha annunciato l’arrivo di Rosario Chiàrchiaro.",
-          "Quando l’uomo è entrato nella stanza, il giudice D’Andrea è rimasto senza parole. Chiàrchiaro sembrava essersi trasformato apposta in una maschera spaventosa. Indossava un vecchio abito nero, tutto consumato, che gli stava troppo largo. Aveva lasciato crescere una barba lunga e disordinata, portava un paio di grossi occhiali scuri e teneva in mano una canna di bambù. Si muoveva lentamente, con un’espressione fredda e minacciosa.",
-          "Il giudice ha provato una profonda tristezza. Si è alzato subito dalla scrivania, gli ha sorriso con gentilezza e gli ha indicato una sedia.",
-          "«Si accomodi, signor Chiàrchiaro. La prego, si sieda» ha detto il giudice con voce calma.",
-          "Chiàrchiaro non ha risposto al sorriso. Si è seduto rigidamente, ha appoggiato le mani sul bastone e ha fissato il giudice dietro gli occhiali scuri.",
-          "«Signor giudice» ha detto con tono secco, «perché mi ha chiamato qui? Il processo deve iniziare subito!»",
-          "D’Andrea ha cercato di mantenere la calma e ha parlato con sincerità: «Caro Chiàrchiaro, io voglio solo aiutarla. Ho letto bene la sua denuncia e capisco la sua rabbia. Quello che le stanno facendo è ingiusto e crudele. Ma devo essere onesto con lei: questo processo è una trappola. Se andiamo in aula, i testimoni avranno paura di difenderla, i giudici assolveranno i due ragazzi, e lei uscirà dal tribunale ancora più distrutto di prima. Mi ascolti: ritiri la denuncia.»",
-          "A quelle parole, Chiàrchiaro ha sorriso per la prima volta, ma era un sorriso amaro e pieno di ironia. Si è alzato in piedi e ha battuto il bastone sul pavimento.",
-          "«Lei non ha capito niente, signor giudice!» ha esclamato. «Io non voglio che quei due ragazzi siano condannati! Anzi, io spero proprio che vengano assolti!»",
-          "Il giudice lo ha guardato completamente confuso. «Ma… come sarebbe a dire? Allora perché li ha denunciati?»",
-          "Chiàrchiaro si è avvicinato alla scrivania e ha risposto con voce ferma: «Perché voglio che il tribunale riconosca ufficialmente il mio potere. Tutti dicono che porto sfortuna? Bene! Io voglio la mia patente! Una patente ufficiale di iettatore, con tanto di timbro dello Stato!»"
+          [
+            { it: "Il giorno dopo, l’usciere ha bussato alla porta dell’ufficio e ha annunciato l’arrivo di Rosario Chiàrchiaro.", en: "The next day, the court attendant knocked on the office door and announced the arrival of Rosario Chiàrchiaro." }
+          ],
+          [
+            { it: "Quando l’uomo è entrato nella stanza, il giudice D’Andrea è rimasto senza parole.", en: "When the man entered the room, Judge D’Andrea was left speechless." },
+            { it: "Chiàrchiaro sembrava essersi trasformato apposta in una maschera spaventosa.", en: "Chiàrchiaro seemed to have deliberately transformed himself into a frightening mask." },
+            { it: "Indossava un vecchio abito nero, tutto consumato, che gli stava troppo largo.", en: "He was wearing an old, threadbare black suit that hung too loosely on him." },
+            { it: "Aveva lasciato crescere una barba lunga e disordinata, portava un paio di grossi occhiali scuri e teneva in mano una canna di bambù.", en: "He had let a long, unkempt beard grow, wore a pair of thick dark glasses, and held a bamboo cane in his hand." },
+            { it: "Si muoveva lentamente, con un’espressione fredda e minacciosa.", en: "He moved slowly, with a cold and menacing expression." }
+          ],
+          [
+            { it: "Il giudice ha provato una profonda tristezza.", en: "The judge felt a deep sadness." },
+            { it: "Si è alzato subito dalla scrivania, gli ha sorriso con gentilezza e gli ha indicato una sedia.", en: "He immediately stood up from his desk, smiled kindly at him, and pointed to a chair." }
+          ],
+          [
+            { it: "«Si accomodi, signor Chiàrchiaro. La prego, si sieda» ha detto il giudice con voce calma.", en: "'Please make yourself comfortable, Mr. Chiàrchiaro. Please, have a seat,' said the judge in a calm voice." }
+          ],
+          [
+            { it: "Chiàrchiaro non ha risposto al sorriso.", en: "Chiàrchiaro did not return the smile." },
+            { it: "Si è seduto rigidamente, ha appoggiato le mani sul bastone e ha fissato il giudice dietro gli occhiali scuri.", en: "He sat down stiffly, rested his hands on his cane, and stared at the judge from behind his dark glasses." }
+          ],
+          [
+            { it: "«Signor giudice» ha detto con tono secco, «perché mi ha chiamato qui? Il processo deve iniziare subito!»", en: "'Your Honor,' he said in a dry tone, 'why have you summoned me here? The trial must begin at once!'" }
+          ],
+          [
+            { it: "D’Andrea ha cercato di mantenere la calma e ha parlato con sincerità: «Caro Chiàrchiaro, io voglio solo aiutarla.»", en: "D’Andrea tried to stay calm and spoke sincerely: 'Dear Chiàrchiaro, I only want to help you.'" },
+            { it: "«Ho letto bene la sua denuncia e capisco la sua rabbia. Quello che le stanno facendo è ingiusto e crudele.»", en: "'I have read your complaint carefully and I understand your anger. What they are doing to you is unjust and cruel.'" },
+            { it: "«Ma devo essere onesto con lei: questo processo è una trappola.»", en: "'But I must be honest with you: this trial is a trap.'" },
+            { it: "«Se andiamo in aula, i testimoni avranno paura di difenderla, i giudici assolveranno i due ragazzi, e lei uscirà dal tribunale ancora più distrutto di prima. Mi ascolti: ritiri la denuncia.»", en: "'If we go into the courtroom, the witnesses will be afraid to defend you, the judges will acquit the two boys, and you will leave the court even more ruined than before. Listen to me: drop the lawsuit.'" }
+          ],
+          [
+            { it: "A quelle parole, Chiàrchiaro ha sorriso per la prima volta, ma era un sorriso amaro e pieno di ironia.", en: "At those words, Chiàrchiaro smiled for the first time, but it was a bitter smile full of irony." },
+            { it: "Si è alzato in piedi e ha battuto il bastone sul pavimento.", en: "He stood up and struck his cane against the floor." }
+          ],
+          [
+            { it: "«Lei non ha capito niente, signor giudice!» ha esclamato.", en: "'You haven't understood a thing, Your Honor!' he exclaimed." },
+            { it: "«Io non voglio che quei due ragazzi siano condannati! Anzi, io spero proprio che vengano assolti!»", en: "'I don't want those two boys to be convicted! On the contrary, I truly hope they are acquitted!'" }
+          ],
+          [
+            { it: "Il giudice lo ha guardato completamente confuso.", en: "The judge looked at him completely bewildered." },
+            { it: "«Ma… come sarebbe a dire? Allora perché li ha denunciati?»", en: "'Wait... what do you mean? Then why did you sue them?'" }
+          ],
+          [
+            { it: "Chiàrchiaro si è avvicinato alla scrivania e ha risposto con voce ferma: «Perché voglio che il tribunale riconosca ufficialmente il mio potere.»", en: "Chiàrchiaro stepped closer to the desk and replied in a firm voice: 'Because I want the court to officially recognize my power.'" },
+            { it: "«Tutti dicono che porto sfortuna? Bene! Io voglio la mia patente! Una patente ufficiale di iettatore, con tanto di timbro dello Stato!»", en: "'Everyone says I bring bad luck? Fine! I want my license! An official jinx license, complete with the State seal!'" }
+          ]
         ]
       },
       {
         title: "La patente — Parte 3: Il finale",
         paragraphs: [
-          "Il giudice D’Andrea è rimasto sconvolto. Si è tolto gli occhiali e ha guardato Chiàrchiaro con pietà.",
-          "«Ma lei è impazzito, pover’uomo!» ha detto a bassa voce. «Come può chiedere una cosa così assurda?»",
-          "«Io non sono pazzo, signor giudice! Sono disperato!» ha risposto Chiàrchiaro, battendo una mano sul petto. «Questa gente ignorante mi ha distrutto la vita. Ho perso il lavoro, le mie figlie non riescono a sposarsi e a casa mia si soffre la fame. Ho provato a difendermi, ma è impossibile combattere contro la stupidità umana. Allora ho deciso di usare questa stupidità a mio favore!»",
-          "Chiàrchiaro ha fatto un passo avanti e ha spiegato il suo piano con una logica fredda e perfetta:",
-          "«Se il tribunale assolve i due ragazzi perché riconosce che io porto davvero sfortuna, quella sentenza diventerà la mia patente ufficiale. La metterò in tasca e comincerò il mio nuovo mestiere! Andrò davanti ai negozi, ai caffè e agli uffici del paese. Mi fermerò davanti alle vetrine con questi occhiali scuri e questa barba. I commercianti, pieni di paura, mi pagheranno subito una tassa pur di farmi andarsene via! Così, finalmente, potrò dare da mangiare alla mia famiglia.»",
-          "Il giudice non riusciva a trovare le parole. Guardava quell’uomo e capiva che, dietro quella maschera ridicola, c’era una tragedia immensa.",
-          "Proprio in quel momento di silenzio, è successo qualcosa di incredibile. Sul davanzale della finestra dell’ufficio c’era una piccola gabbia con dentro un cardellino, l’uccellino a cui il giudice voleva molto bene. All’improvviso, il cardellino ha fatto un piccolo verso, è caduto sul fondo della gabbia ed è morto.",
-          "Nella stanza è calato il gelo. Il giudice è rimasto immobile, pallido come un morto.",
-          "Chiàrchiaro si è voltato lentamente verso la finestra, ha indicato la gabbia con il suo bastone di bambù e ha sorriso con trionfo.",
-          "«Ha visto, signor giudice?» ha detto con voce calma. «Non ho dovuto fare niente! Ecco la prova! Adesso prepari subito il processo… e mi dia la mia patente!»"
+          [
+            { it: "Il giudice D’Andrea è rimasto sconvolto.", en: "Judge D’Andrea was deeply shaken." },
+            { it: "Si è tolto gli occhiali e ha guardato Chiàrchiaro con pietà.", en: "He took off his glasses and looked at Chiàrchiaro with pity." }
+          ],
+          [
+            { it: "«Ma lei è impazzito, pover’uomo!» ha detto a bassa voce. «Come può chiedere una cosa così assurda?»", en: "'Why, you've lost your mind, poor man!' he said softly. 'How can you ask for something so absurd?'" }
+          ],
+          [
+            { it: "«Io non sono pazzo, signor giudice! Sono disperato!» ha risposto Chiàrchiaro, battendo una mano sul petto.", en: "'I'm not mad, Your Honor! I'm desperate!' replied Chiàrchiaro, striking a hand against his chest." },
+            { it: "«Questa gente ignorante mi ha distrutto la vita. Ho perso il lavoro, le mie figlie non riescono a sposarsi e a casa mia si soffre la fame.»", en: "'These ignorant people have ruined my life. I lost my job, my daughters can't get married, and my family is going hungry at home.'" },
+            { it: "«Ho provato a difendermi, ma è impossibile combattere contro la stupidità umana. Allora ho deciso di usare questa stupidità a mio favore!»", en: "'I tried to defend myself, but it is impossible to fight against human stupidity. So I decided to use that stupidity to my advantage!'" }
+          ],
+          [
+            { it: "Chiàrchiaro ha fatto un passo avanti e ha spiegato il suo piano con una logica fredda e perfetta:", en: "Chiàrchiaro took a step forward and explained his plan with cold, flawless logic:" }
+          ],
+          [
+            { it: "«Se il tribunale assolve i due ragazzi perché riconosce che io porto davvero sfortuna, quella sentenza diventerà la mia patente ufficiale.»", en: "'If the court acquits the two boys because it recognizes that I truly bring bad luck, that verdict will become my official license.'" },
+            { it: "«La metterò in tasca e comincerò il mio nuovo mestiere! Andrò davanti ai negozi, ai caffè e agli uffici del paese.»", en: "'I will put it in my pocket and begin my new trade! I will go in front of the shops, cafés, and offices in town.'" },
+            { it: "«Mi fermerò davanti alle vetrine con questi occhiali scuri e questa barba. I commercianti, pieni di paura, mi pagheranno subito una tassa pur di farmi andarsene via!»", en: "'I'll stand in front of the shop windows with these dark glasses and this beard. The shopkeepers, terrified, will immediately pay me a fee just to make me go away!'" },
+            { it: "«Così, finalmente, potrò dare da mangiare alla mia famiglia.»", en: "'That way, at last, I will be able to feed my family.'" }
+          ],
+          [
+            { it: "Il giudice non riusciva a trovare le parole.", en: "The judge couldn't find the words." },
+            { it: "Guardava quell’uomo e capiva che, dietro quella maschera ridicola, c’era una tragedia immensa.", en: "He looked at that man and understood that behind that ridiculous mask lay an immense tragedy." }
+          ],
+          [
+            { it: "Proprio in quel momento di silenzio, è successo qualcosa di incredibile.", en: "Right in that moment of silence, something incredible happened." },
+            { it: "Sul davanzale della finestra dell’ufficio c’era una piccola gabbia con dentro un cardellino, l’uccellino a cui il giudice voleva molto bene.", en: "On the windowsill of the office sat a small cage holding a goldfinch, the little bird the judge was very fond of." },
+            { it: "All’improvviso, il cardellino ha fatto un piccolo verso, è caduto sul fondo della gabbia ed è morto.", en: "Suddenly, the goldfinch let out a tiny chirp, fell to the bottom of the cage, and died." }
+          ],
+          [
+            { it: "Nella stanza è calato il gelo. Il giudice è rimasto immobile, pallido come un morto.", en: "A chill fell over the room. The judge stood motionless, pale as a corpse." }
+          ],
+          [
+            { it: "Chiàrchiaro si è voltato lentamente verso la finestra, ha indicato la gabbia con il suo bastone di bambù e ha sorriso con trionfo.", en: "Chiàrchiaro turned slowly toward the window, pointed at the cage with his bamboo cane, and smiled in triumph." }
+          ],
+          [
+            { it: "«Ha visto, signor giudice?» ha detto con voce calma. «Non ho dovuto fare niente! Ecco la prova! Adesso prepari subito il processo… e mi dia la mia patente!»", en: "'Did you see that, Your Honor?' he said calmly. 'I didn't have to do a thing! There's the proof! Now prepare the trial immediately... and give me my license!'" }
+          ]
         ]
       }
     ];
@@ -323,12 +514,76 @@
       { p: 3, it: "la prova", cat: "sostantivo", en: "the proof / evidence" }
     ];
 
+    const COMP_QUIZ = [
+      {
+        q: "Perché il giudice D’Andrea è preoccupato per il fascicolo di Chiàrchiaro?",
+        opts: [
+          "Perché pensa che Chiàrchiaro sia un criminale pericoloso.",
+          "Perché sa che nessuno testimonierà a suo favore e il processo lo umilierà.",
+          "Perché il sindaco gli ha ordinato di chiudere il caso."
+        ],
+        ans: 1,
+        exp: "Judge D’Andrea knows everyone in town believes the rumor, so the two boys will be acquitted and Chiàrchiaro will be humiliated."
+      },
+      {
+        q: "Perché il giudice chiama Chiàrchiaro nel suo ufficio prima del processo?",
+        opts: [
+          "Per convincerlo a ritirare la denuncia.",
+          "Per arrestarlo per diffamazione.",
+          "Per offrirgli un lavoro in tribunale."
+        ],
+        ans: 0,
+        exp: "He wants to speak to Chiàrchiaro privately and persuade him to withdraw the lawsuit (ritirare la denuncia)."
+      },
+      {
+        q: "Come si presenta Chiàrchiaro nell’ufficio del giudice?",
+        opts: [
+          "Elegante e sorridente, per fare una buona impressione.",
+          "Con abito nero consumato, barba disordinata, occhiali scuri e bastone di bambù.",
+          "Accompagnato da tutta la sua famiglia e da un avvocato."
+        ],
+        ans: 1,
+        exp: "He deliberately dresses like a stereotypical, frightening 'iettatore' to play the role."
+      },
+      {
+        q: "Qual è il vero obiettivo di Chiàrchiaro con questo processo?",
+        opts: [
+          "Far condannare il figlio del sindaco alla prigione.",
+          "Dimostrare a tutto il paese che non porta sfortuna.",
+          "Ottenere una sentenza che riconosca ufficialmente il suo potere di iettatore."
+        ],
+        ans: 2,
+        exp: "He actually hopes the boys are acquitted—because that ruling will act as his official State-stamped 'patente' (license) as a jinx."
+      },
+      {
+        q: "Come pensa di guadagnare soldi una volta ottenuta la «patente»?",
+        opts: [
+          "Fermandosi davanti ai negozi finché i commercianti non lo pagano per andarsene.",
+          "Scrivendo un libro sulla superstizione in Sicilia.",
+          "Chiedendo una pensione direttamente allo Stato."
+        ],
+        ans: 0,
+        exp: "He plans to stand outside shop windows and cafés until frightened shopkeepers pay him a fee (una tassa) to leave."
+      },
+      {
+        q: "Che cosa succede alla fine della storia nella stanza del giudice?",
+        opts: [
+          "Il giudice rompe gli occhiali di Chiàrchiaro.",
+          "Il cardellino del giudice cade nella gabbia e muore all’improvviso.",
+          "I due ragazzi entrano nell’ufficio per chiedere scusa."
+        ],
+        ans: 1,
+        exp: "The judge's beloved goldfinch suddenly drops dead in its cage—giving Chiàrchiaro his triumphant 'proof'."
+      }
+    ];
     let currentRate = 0.85;
     let voices = [];
     let isPlayingAll = false;
     let sentenceEls = [];
     let currentTab = "0";
     let glossaryPart = "all";
+    let translateMode = localStorage.getItem("it_translate") === "1";
+    const translateCache = {};
 
     const themes = ["light", "sepia", "dark"];
     let themeIdx = themes.indexOf(localStorage.getItem("it_theme") || "light");
@@ -340,6 +595,10 @@
       document.documentElement.style.setProperty("--font-size", fontSize + "px");
       localStorage.setItem("it_theme", themes[themeIdx]);
       localStorage.setItem("it_font", fontSize);
+      const tBtn = document.getElementById("btnTranslateToggle");
+      tBtn.textContent = translateMode ? "🇬🇧 Translate: ON" : "🇬🇧 Translate: OFF";
+      tBtn.classList.toggle("active", translateMode);
+      localStorage.setItem("it_translate", translateMode ? "1" : "0");
     }
 
     function loadVoices() {
@@ -380,6 +639,32 @@
       document.querySelectorAll(".sentence.speaking").forEach(el => el.classList.remove("speaking"));
     }
 
+    async function showTranslation(itText, builtInEn) {
+      const bar = document.getElementById("translateBar");
+      document.getElementById("translateIt").textContent = itText;
+      const enEl = document.getElementById("translateEn");
+      bar.classList.add("show");
+
+      if (builtInEn) {
+        enEl.textContent = builtInEn;
+        return;
+      }
+      if (translateCache[itText]) {
+        enEl.textContent = translateCache[itText];
+        return;
+      }
+      enEl.textContent = "Translating...";
+      try {
+        const res = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(itText) + "&langpair=it|en");
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText || "Translation unavailable offline.";
+        translateCache[itText] = translated;
+        enEl.textContent = translated;
+      } catch {
+        enEl.textContent = "Offline — connect to the internet to translate custom text.";
+      }
+    }
+
     function splitSentences(text) {
       return text.match(/[^.!?]+[.!?]+[»”"']*/g) || [text];
     }
@@ -387,24 +672,27 @@
     function renderChapter(title, paragraphs) {
       stopSpeech();
       document.getElementById("readerView").style.display = "block";
+      document.getElementById("quizPanel").classList.remove("show");
       document.getElementById("customPanel").classList.remove("show");
       document.getElementById("chapterTitle").textContent = title;
       const container = document.getElementById("storyContainer");
       container.innerHTML = "";
       sentenceEls = [];
 
-      paragraphs.forEach(pText => {
-        if (!pText.trim()) return;
+      paragraphs.forEach(pItems => {
+        if (!pItems || !pItems.length) return;
         const p = document.createElement("p");
         p.className = "paragraph";
-        splitSentences(pText.trim()).forEach(sText => {
+        pItems.forEach(item => {
           const span = document.createElement("span");
           span.className = "sentence";
-          span.textContent = sText.trim() + " ";
+          span.textContent = item.it.trim() + " ";
+          span.dataset.en = item.en || "";
           span.addEventListener("click", () => {
             stopSpeech();
             span.classList.add("speaking");
-            speakText(sText.trim(), () => span.classList.remove("speaking"));
+            if (translateMode) showTranslation(item.it.trim(), item.en);
+            speakText(item.it.trim(), () => span.classList.remove("speaking"));
           });
           p.appendChild(span);
           sentenceEls.push(span);
@@ -422,22 +710,31 @@
       const el = sentenceEls[index];
       el.classList.add("speaking");
       el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (translateMode) showTranslation(el.textContent.trim(), el.dataset.en || null);
       speakText(el.textContent.trim(), () => playFrom(index + 1));
     }
 
+    /* Tabs */
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentTab = btn.dataset.tab;
+        document.getElementById("translateBar").classList.remove("show");
+
         if (currentTab === "custom") {
           stopSpeech();
-          const savedText = localStorage.getItem("it_custom_text") || "";
-          const savedTitle = localStorage.getItem("it_custom_title") || "My Custom Text";
-          document.getElementById("customTitleInput").value = savedTitle;
-          document.getElementById("customTextInput").value = savedText;
+          document.getElementById("customTitleInput").value = localStorage.getItem("it_custom_title") || "My Custom Text";
+          document.getElementById("customTextInput").value = localStorage.getItem("it_custom_text") || "";
           document.getElementById("readerView").style.display = "none";
+          document.getElementById("quizPanel").classList.remove("show");
           document.getElementById("customPanel").classList.add("show");
+        } else if (currentTab === "quiz") {
+          stopSpeech();
+          document.getElementById("readerView").style.display = "none";
+          document.getElementById("customPanel").classList.remove("show");
+          document.getElementById("quizPanel").classList.add("show");
+          startQuiz();
         } else {
           const ch = CHAPTERS[parseInt(currentTab, 10)];
           renderChapter(ch.title, ch.paragraphs);
@@ -445,13 +742,17 @@
       });
     });
 
+    /* Custom Text */
     document.getElementById("btnSaveCustom").addEventListener("click", () => {
       const title = document.getElementById("customTitleInput").value.trim() || "My Custom Text";
       const text = document.getElementById("customTextInput").value.trim();
       if (!text) return;
       localStorage.setItem("it_custom_title", title);
       localStorage.setItem("it_custom_text", text);
-      renderChapter(title, text.split(/\n+/));
+      const parsed = text.split(/\n+/).filter(Boolean).map(p =>
+        splitSentences(p.trim()).map(s => ({ it: s.trim(), en: null }))
+      );
+      renderChapter(title, parsed);
     });
 
     document.getElementById("btnClearCustom").addEventListener("click", () => {
@@ -459,6 +760,138 @@
       document.getElementById("customTextInput").value = "";
       localStorage.removeItem("it_custom_title");
       localStorage.removeItem("it_custom_text");
+    });
+
+    /* Quiz Engine */
+    let quizMode = "comp";
+    let vocabFilter = "all";
+    let quizQuestions = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function buildVocabQuestions() {
+      const pool = GLOSSARY.filter(g => vocabFilter === "all" || String(g.p) === vocabFilter);
+      const picked = shuffle(pool).slice(0, Math.min(10, pool.length));
+      return picked.map(item => {
+        const distractors = shuffle(GLOSSARY.filter(g => g.it !== item.it)).slice(0, 3).map(g => g.en);
+        const opts = shuffle([item.en, ...distractors]);
+        return {
+          q: `Che cosa significa «${item.it}»?`,
+          speak: item.it,
+          opts,
+          ans: opts.indexOf(item.en),
+          exp: `${item.it} (${item.cat}, Part ${item.p}) = ${item.en}`
+        };
+      });
+    }
+
+    function startQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      quizQuestions = quizMode === "comp"
+        ? COMP_QUIZ.map(q => ({ ...q, speak: q.q }))
+        : buildVocabQuestions();
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      document.getElementById("quizScore").textContent = `Score: ${quizScore} / ${quizQuestions.length}`;
+      const stage = document.getElementById("quizStage");
+
+      if (quizIdx >= quizQuestions.length) {
+        const pct = Math.round((quizScore / quizQuestions.length) * 100);
+        stage.innerHTML = `
+          <div class="quiz-card" style="text-align:center;">
+            <h3>Quiz Complete! 🎉</h3>
+            <p style="font-size:1.2rem; font-weight:700;">${quizScore} / ${quizQuestions.length} (${pct}%)</p>
+            <p class="hint">${pct >= 80 ? "Ottimo lavoro! Ready for the next story." : "Good practice — try another round to lock it in."}</p>
+            <div><button id="btnRestartQuiz" class="active">🔄 New Round</button></div>
+          </div>`;
+        document.getElementById("btnRestartQuiz").addEventListener("click", startQuiz);
+        return;
+      }
+
+      const item = quizQuestions[quizIdx];
+      stage.innerHTML = `
+        <div class="quiz-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="hint" style="margin:0;">Question ${quizIdx + 1} of ${quizQuestions.length}</span>
+            <button id="btnQuizSpeak">🔊 Listen</button>
+          </div>
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="btnQuizNext" class="active" style="display:none;">Next →</button>
+          </div>
+        </div>`;
+
+      document.getElementById("btnQuizSpeak").addEventListener("click", () => speakText(item.speak));
+
+      const optsDiv = document.getElementById("quizOptions");
+      let answered = false;
+      item.opts.forEach((optText, i) => {
+        const b = document.createElement("button");
+        b.className = "quiz-opt";
+        b.textContent = optText;
+        b.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          const fb = document.getElementById("quizFeedback");
+          const allBtns = optsDiv.querySelectorAll(".quiz-opt");
+          allBtns[item.ans].classList.add("correct");
+          if (i === item.ans) {
+            quizScore++;
+            fb.className = "quiz-feedback show ok";
+            fb.textContent = "✅ Esatto! " + item.exp;
+          } else {
+            b.classList.add("wrong");
+            fb.className = "quiz-feedback show bad";
+            fb.textContent = "❌ Not quite. " + item.exp;
+          }
+          document.getElementById("quizScore").textContent = `Score: ${quizScore} / ${quizQuestions.length}`;
+          document.getElementById("btnQuizNext").style.display = "inline-block";
+        });
+        optsDiv.appendChild(b);
+      });
+
+      document.getElementById("btnQuizNext").addEventListener("click", () => {
+        quizIdx++;
+        renderQuizQuestion();
+      });
+    }
+
+    document.querySelectorAll(".q-mode").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".q-mode").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        quizMode = btn.dataset.mode;
+        document.getElementById("vocabFilterRow").style.display = quizMode === "vocab" ? "flex" : "none";
+        startQuiz();
+      });
+    });
+
+    document.querySelectorAll(".qv-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".qv-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        vocabFilter = btn.dataset.part;
+        startQuiz();
+      });
+    });
+
+    /* Top & Audio Controls */
+    document.getElementById("btnTranslateToggle").addEventListener("click", () => {
+      translateMode = !translateMode;
+      if (!translateMode) document.getElementById("translateBar").classList.remove("show");
+      applyPrefs();
+    });
+    document.getElementById("btnCloseTranslate").addEventListener("click", () => {
+      document.getElementById("translateBar").classList.remove("show");
     });
 
     document.getElementById("btnPlayAll").addEventListener("click", () => {
@@ -489,6 +922,7 @@
       applyPrefs();
     });
 
+    /* Glossary */
     function renderGlossary() {
       const q = document.getElementById("glossarySearch").value.toLowerCase();
       const list = document.getElementById("glossaryList");
