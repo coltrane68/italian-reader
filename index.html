@@ -1,0 +1,459 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lettore Italiano — A2/B1 Graded Reader</title>
+
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter for crisp UI controls, Lora for comfortable book reading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       Theme Design Tokens (Light / Sepia / Dark)
+       Using CSS variables so all components adapt smoothly across themes.
+       ========================================================================= */
+    :root,
+    body[data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --bg-bar: rgba(255, 255, 255, 0.94);
+      --text-main: #0f172a;
+      --text-story: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-text: #0f766e;
+      --sentence-hover: #f0fdfa;
+      --sentence-active-bg: #ccfbf1;
+      --sentence-active-text: #0f172a;
+      --sentence-active-ring: #14b8a6;
+      --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    body[data-theme="sepia"] {
+      --bg-page: #f4ecd8;
+      --bg-surface: #fbf6e9;
+      --bg-surface-alt: #efe5cc;
+      --bg-bar: rgba(251, 246, 233, 0.95);
+      --text-main: #3b2f22;
+      --text-story: #2c2218;
+      --text-muted: #786652;
+      --border-color: #dfd2b5;
+      --accent: #9a3412;
+      --accent-hover: #7c2d12;
+      --accent-soft: #fde6c4;
+      --accent-text: #9a3412;
+      --sentence-hover: #f3e8cf;
+      --sentence-active-bg: #fde6c4;
+      --sentence-active-text: #2c2218;
+      --sentence-active-ring: #d97706;
+      --shadow-soft: 0 4px 20px -2px rgba(59, 47, 34, 0.08);
+    }
+
+    body[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-alt: #273549;
+      --bg-bar: rgba(15, 23, 42, 0.94);
+      --text-main: #f1f5f9;
+      --text-story: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-soft: rgba(45, 212, 191, 0.18);
+      --accent-text: #5eead4;
+      --sentence-hover: rgba(45, 212, 191, 0.1);
+      --sentence-active-bg: rgba(45, 212, 191, 0.24);
+      --sentence-active-text: #ffffff;
+      --sentence-active-ring: #2dd4bf;
+      --shadow-soft: 0 6px 24px -4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Base Typography & Theme Transitions */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .story-font {
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
+      color: var(--text-story);
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .surface-alt {
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border-color);
+    }
+
+    .sticky-bar {
+      background-color: var(--bg-bar);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: var(--border-color);
+    }
+
+    /* Interactive Sentence Styling */
+    .sentence-span {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 2px 4px;
+      margin: 0 -2px;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+      display: inline;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .sentence-span:hover {
+      background-color: var(--sentence-hover);
+    }
+
+    .sentence-span.is-speaking {
+      background-color: var(--sentence-active-bg);
+      color: var(--sentence-active-text);
+      box-shadow: 0 0 0 2px var(--sentence-active-ring);
+    }
+
+    /* Pill & Tab Active States */
+    .accent-btn {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    body[data-theme="dark"] .accent-btn {
+      color: #0f172a;
+    }
+    .accent-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .pill-active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    body[data-theme="dark"] .pill-active {
+      color: #0f172a;
+    }
+
+    .pill-inactive {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+    .pill-inactive:hover {
+      border-color: var(--accent);
+    }
+
+    /* Glossary Word Active Pulse */
+    .glossary-card.is-speaking {
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft) !important;
+    }
+
+    /* Hide scrollbar for clean horizontal tab strip on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Drawer Animation */
+    #glossaryDrawerPanel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #glossaryDrawerPanel.drawer-closed {
+      transform: translateX(100%);
+    }
+    #glossaryDrawerPanel.drawer-open {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+
+<body data-theme="light" class="min-h-screen flex flex-col pb-32 md:pb-28">
+
+  <!-- =======================================================================
+       TOP HEADER: Title, Theme Switcher, Font Size Controls, Glossary Button
+       ======================================================================= -->
+  <header class="sticky top-0 z-30 sticky-bar border-b">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl accent-btn flex items-center justify-center font-bold text-base shadow-sm select-none" aria-hidden="true">
+          IT
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Lettore Italiano</h1>
+          <p class="text-xs leading-tight" style="color: var(--text-muted);">Tap any sentence to hear Italian</p>
+        </div>
+      </div>
+
+      <!-- Reading Comfort Controls + Glossary Trigger -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Font Size Controls (A- / A+) -->
+        <div class="flex items-center rounded-xl border p-0.5 surface-alt" role="group" aria-label="Font size">
+          <button id="fontDecreaseBtn" type="button" title="Decrease font size"
+            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg hover:opacity-80 transition">
+            A−
+          </button>
+          <button id="fontIncreaseBtn" type="button" title="Increase font size"
+            class="px-2.5 py-1.5 text-sm font-semibold rounded-lg hover:opacity-80 transition">
+            A+
+          </button>
+        </div>
+
+        <!-- Theme Switcher: Light / Sepia / Dark -->
+        <div class="flex items-center rounded-xl border p-0.5 surface-alt" role="group" aria-label="Reading theme">
+          <button data-theme-btn="light" type="button" title="Light theme"
+            class="theme-btn px-2 py-1.5 text-xs font-medium rounded-lg transition">
+            ☀️
+          </button>
+          <button data-theme-btn="sepia" type="button" title="Sepia theme"
+            class="theme-btn px-2 py-1.5 text-xs font-medium rounded-lg transition">
+            📜
+          </button>
+          <button data-theme-btn="dark" type="button" title="Dark theme"
+            class="theme-btn px-2 py-1.5 text-xs font-medium rounded-lg transition">
+            🌙
+          </button>
+        </div>
+
+        <!-- Glossary Drawer Toggle -->
+        <button id="openGlossaryBtn" type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition pill-inactive">
+          <span>📖</span>
+          <span class="hidden sm:inline">Glossary</span>
+          <span class="text-xs px-1.5 py-0.5 rounded-full font-bold" style="background-color: var(--accent-soft); color: var(--accent-text);">45</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chapter Navigation Tabs -->
+    <nav class="max-w-4xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Chapters">
+      <button data-tab="part1" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
+        Parte 1
+      </button>
+      <button data-tab="part2" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
+        Parte 2
+      </button>
+      <button data-tab="part3" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
+        Parte 3
+      </button>
+      <button data-tab="custom" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
+        ✨ Paste My Own Text
+      </button>
+    </nav>
+  </header>
+
+  <!-- =======================================================================
+       MAIN READING AREA
+       ======================================================================= -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- Browser Speech Support Warning (hidden unless unsupported) -->
+    <div id="speechWarning" class="hidden mb-4 p-4 rounded-2xl border border-amber-400 bg-amber-50 text-amber-900 text-sm">
+      <strong>Note:</strong> Your browser does not appear to support the Web Speech API. Try Chrome, Edge, or Safari for built-in Italian Text-to-Speech.
+    </div>
+
+    <!-- Custom Text Manager Panel (visible only on the "Paste My Own Text" tab) -->
+    <section id="customPanel" class="hidden mb-6 space-y-4">
+      <!-- Saved Custom Stories Selector -->
+      <div id="savedCustomListWrap" class="hidden surface-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold tracking-tight">My Saved Italian Texts</h2>
+          <button id="newCustomBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl accent-btn transition">
+            + Add New Text
+          </button>
+        </div>
+        <div id="savedCustomList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Paste / Edit Form -->
+      <div id="customEditorCard" class="surface-card rounded-2xl p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Paste Your Own Italian Text</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+              Paste any adapted chapter, article, or dialogue. It is saved locally in your browser and split into tappable sentences automatically.
+            </p>
+          </div>
+          <button id="collapseEditorBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border pill-inactive">
+            Hide Editor
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="customTitleInput" class="block text-xs font-semibold mb-1" style="color: var(--text-muted);">Title</label>
+            <input id="customTitleInput" type="text" placeholder="e.g., Pinocchio — Capitolo 1"
+              class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
+              style="background-color: var(--bg-page); border-color: var(--border-color); color: var(--text-main);" />
+          </div>
+
+          <div>
+            <label for="customBodyInput" class="block text-xs font-semibold mb-1" style="color: var(--text-muted);">Italian Text (blank lines start new paragraphs)</label>
+            <textarea id="customBodyInput" rows="6" placeholder="Incolla qui il tuo testo italiano..."
+              class="w-full px-3.5 py-2.5 rounded-xl border text-sm leading-relaxed focus:outline-none focus:ring-2"
+              style="background-color: var(--bg-page); border-color: var(--border-color); color: var(--text-main);"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="saveCustomBtn" type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold accent-btn shadow-sm transition">
+              Save &amp; Start Reading
+            </button>
+            <button id="clearCustomFormBtn" type="button"
+              class="px-3.5 py-2.5 rounded-xl text-sm font-medium border pill-inactive transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story Reader Card -->
+    <article id="readerCard" class="surface-card rounded-3xl p-5 sm:p-8 md:p-10">
+      <!-- Story Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-6 border-b" style="border-color: var(--border-color);">
+        <div>
+          <span id="storyBadge" class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2"
+            style="background-color: var(--accent-soft); color: var(--accent-text);">
+            A2/B1 Graded Reader
+          </span>
+          <h2 id="storyTitle" class="text-xl sm:text-2xl font-bold tracking-tight">La patente — Parte 1</h2>
+          <p id="storySubtitle" class="text-xs sm:text-sm mt-0.5" style="color: var(--text-muted);">
+            Luigi Pirandello • Tap any sentence to listen
+          </p>
+        </div>
+
+        <!-- Sentence Counter & Custom Edit/Delete Actions -->
+        <div class="flex items-center gap-2">
+          <span id="sentenceProgress" class="text-xs font-medium px-2.5 py-1 rounded-lg surface-alt border">
+            0 / 0 sentences
+          </span>
+          <button id="editActiveCustomBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border pill-inactive">
+            Edit
+          </button>
+          <button id="deleteActiveCustomBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition">
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <!-- Rendered Tappable Sentences Container -->
+      <div id="storyContainer" class="story-font space-y-5 leading-relaxed select-text" style="font-size: 19px; line-height: 1.85;">
+        <!-- Sentences injected dynamically by JavaScript -->
+      </div>
+
+      <!-- Bottom Chapter Helper Bar -->
+      <div class="mt-8 pt-5 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-color);">
+        <button id="openChapterGlossaryBtn" type="button"
+          class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border pill-inactive transition flex items-center gap-1.5">
+          <span>📖</span>
+          <span>Review Chapter Glossary</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="prevChapterBtn" type="button"
+            class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border pill-inactive transition">
+            ← Previous
+          </button>
+          <button id="nextChapterBtn" type="button"
+            class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl accent-btn transition">
+            Next →
+          </button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- =======================================================================
+       STICKY BOTTOM PLAYBACK BAR: Play All, Stop, Speed Pills, Voice Selector
+       ======================================================================= -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 sticky-bar border-t shadow-lg">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+
+      <!-- Row 1 (Mobile) / Left (Desktop): Play All + Stop + Speed Pills -->
+      <div class="flex items-center justify-between sm:justify-start gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="playAllBtn" type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold accent-btn shadow-sm transition active:scale-95">
+            <span id="playAllIcon">▶</span>
+            <span id="playAllLabel">Play All</span>
+          </button>
+          <button id="stopBtn" type="button"
+            class="flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border pill-inactive transition active:scale-95"
+            title="Stop audio">
+            <span>■</span>
+            <span class="hidden xs:inline">Stop</span>
+          </button>
+        </div>
+
+        <!-- Speed Preset Pills (default 0.85x) -->
+        <div class="flex items-center gap-1" role="group" aria-label="Playback speed">
+          <button data-speed="0.7" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">0.70x</button>
+          <button data-speed="0.85" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">0.85x</button>
+          <button data-speed="1" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">1.0x</button>
+          <button data-speed="1.15" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">1.15x</button>
+        </div>
+      </div>
+
+      <!-- Row 2 (Mobile) / Right (Desktop): Italian Voice Selector -->
+      <div class="flex items-center gap-2 min-w-0">
+        <label for="voiceSelect" class="text-xs font-semibold shrink-0" style="color: var(--text-muted);">
+          🎙️ Voice:
+        </label>
+        <select id="voiceSelect"
+          class="flex-1 sm:w-56 md:w-64 truncate text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-2"
+          style="background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-main);">
+          <option value="">Loading Italian voices...</option>
+        </select>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       INTERACTIVE B1 GLOSSARY SLIDE-OVER DRAWER
+       ======================================================================= -->
+  <div id="glossaryOverlay" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-200" aria-hidden="true"></div>
+
+  <aside id="glossaryDrawerPanel"
+    class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md surface-card border-l flex flex-col drawer-closed"
+    aria-label="Interactive B1 Italian Glossary">
+
+    <!-- Drawer Header -->
+    <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+      <div>
+        <h2 class="text-base font-bold">B1 Italian Glossary</h2>
+        <p class="text-xs" style="color: var(--text-muted);">Tap any word to hear pronunciation</p>
+      </div>
+      <button id="closeGlossaryBtn" type="button"
+        class="w-9 h-9 rounded-xl border pill-inactive flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+    </div>
+
+    <!-- Filter Pills & Search -->
+    <div class="p-3 border-b space-y-2.5"
