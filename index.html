@@ -3,456 +3,528 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lettore Italiano — A2/B1 Graded Reader</title>
-
-  <!-- Tailwind CSS for responsive layout and utility styling -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter for crisp UI controls, Lora for comfortable book reading -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
-
+  <title>Lettore Italiano — Graded Reader</title>
   <style>
-    /* =========================================================================
-       Theme Design Tokens (Light / Sepia / Dark)
-       Using CSS variables so all components adapt smoothly across themes.
-       ========================================================================= */
-    :root,
-    body[data-theme="light"] {
-      --bg-page: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-surface-alt: #f1f5f9;
-      --bg-bar: rgba(255, 255, 255, 0.94);
-      --text-main: #0f172a;
-      --text-story: #1e293b;
-      --text-muted: #64748b;
-      --border-color: #e2e8f0;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #ccfbf1;
-      --accent-text: #0f766e;
-      --sentence-hover: #f0fdfa;
-      --sentence-active-bg: #ccfbf1;
-      --sentence-active-text: #0f172a;
-      --sentence-active-ring: #14b8a6;
-      --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --border: #e5e7eb;
+      --highlight: #fef08a;
+      --font-size: 19px;
     }
-
-    body[data-theme="sepia"] {
-      --bg-page: #f4ecd8;
-      --bg-surface: #fbf6e9;
-      --bg-surface-alt: #efe5cc;
-      --bg-bar: rgba(251, 246, 233, 0.95);
-      --text-main: #3b2f22;
-      --text-story: #2c2218;
-      --text-muted: #786652;
-      --border-color: #dfd2b5;
-      --accent: #9a3412;
-      --accent-hover: #7c2d12;
-      --accent-soft: #fde6c4;
-      --accent-text: #9a3412;
-      --sentence-hover: #f3e8cf;
-      --sentence-active-bg: #fde6c4;
-      --sentence-active-text: #2c2218;
-      --sentence-active-ring: #d97706;
-      --shadow-soft: 0 4px 20px -2px rgba(59, 47, 34, 0.08);
+    [data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --surface: #fbf5e6;
+      --text: #3d2e1e;
+      --muted: #7a6652;
+      --accent: #b45309;
+      --accent-soft: #fde68a;
+      --border: #e2d4b7;
+      --highlight: #fcd34d;
     }
-
-    body[data-theme="dark"] {
-      --bg-page: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-surface-alt: #273549;
-      --bg-bar: rgba(15, 23, 42, 0.94);
-      --text-main: #f1f5f9;
-      --text-story: #e2e8f0;
-      --text-muted: #94a3b8;
-      --border-color: #334155;
-      --accent: #2dd4bf;
-      --accent-hover: #14b8a6;
-      --accent-soft: rgba(45, 212, 191, 0.18);
-      --accent-text: #5eead4;
-      --sentence-hover: rgba(45, 212, 191, 0.1);
-      --sentence-active-bg: rgba(45, 212, 191, 0.24);
-      --sentence-active-text: #ffffff;
-      --sentence-active-ring: #2dd4bf;
-      --shadow-soft: 0 6px 24px -4px rgba(0, 0, 0, 0.4);
+    [data-theme="dark"] {
+      --bg: #111827;
+      --surface: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a8a;
+      --border: #374151;
+      --highlight: #854d0e;
     }
-
-    /* Base Typography & Theme Transitions */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      transition: background-color 0.25s ease, color 0.25s ease;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      padding-bottom: 110px;
+      transition: background 0.2s, color 0.2s;
     }
-
-    .story-font {
-      font-family: 'Lora', Georgia, 'Times New Roman', serif;
-      color: var(--text-story);
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-
-    .surface-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-soft);
-    }
-
-    .surface-alt {
-      background-color: var(--bg-surface-alt);
-      border-color: var(--border-color);
-    }
-
-    .sticky-bar {
-      background-color: var(--bg-bar);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-color: var(--border-color);
-    }
-
-    /* Interactive Sentence Styling */
-    .sentence-span {
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    .top-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       cursor: pointer;
-      border-radius: 6px;
-      padding: 2px 4px;
-      margin: 0 -2px;
-      transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
-      display: inline;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
     }
-
-    .sentence-span:hover {
-      background-color: var(--sentence-hover);
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 16px 0;
+      max-width: 780px;
+      margin: 0 auto;
+      overflow-x: auto;
     }
-
-    .sentence-span.is-speaking {
-      background-color: var(--sentence-active-bg);
-      color: var(--sentence-active-text);
-      box-shadow: 0 0 0 2px var(--sentence-active-ring);
+    .tab-btn { white-space: nowrap; font-weight: 600; }
+    main {
+      max-width: 780px;
+      margin: 14px auto;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: var(--font-size);
     }
-
-    /* Pill & Tab Active States */
-    .accent-btn {
-      background-color: var(--accent);
-      color: #ffffff;
+    .chapter-title { font-size: 1.35em; margin-bottom: 14px; font-weight: 700; }
+    .paragraph { margin-bottom: 1.1em; }
+    .sentence {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 2px 3px;
+      transition: background 0.15s;
     }
-    body[data-theme="dark"] .accent-btn {
-      color: #0f172a;
+    .sentence:hover { background: var(--accent-soft); }
+    .sentence.speaking { background: var(--highlight); color: var(--text); }
+    .audio-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 50;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
     }
-    .accent-btn:hover {
-      background-color: var(--accent-hover);
+    .speed-group { display: flex; gap: 4px; }
+    .custom-panel { display: none; flex-direction: column; gap: 10px; }
+    .custom-panel.show { display: flex; }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
     }
-
-    .pill-active {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-    body[data-theme="dark"] .pill-active {
-      color: #0f172a;
-    }
-
-    .pill-inactive {
-      background-color: var(--bg-surface-alt);
-      color: var(--text-main);
-      border-color: var(--border-color);
-    }
-    .pill-inactive:hover {
-      border-color: var(--accent);
-    }
-
-    /* Glossary Word Active Pulse */
-    .glossary-card.is-speaking {
-      border-color: var(--accent) !important;
-      background-color: var(--accent-soft) !important;
-    }
-
-    /* Hide scrollbar for clean horizontal tab strip on mobile */
-    .no-scrollbar::-webkit-scrollbar {
+    .glossary-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
       display: none;
+      justify-content: flex-end;
+      z-index: 100;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .glossary-overlay.open { display: flex; }
+    .glossary-drawer {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      height: 100%;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-
-    /* Drawer Animation */
-    #glossaryDrawerPanel {
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    .glossary-item {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    #glossaryDrawerPanel.drawer-closed {
-      transform: translateX(100%);
-    }
-    #glossaryDrawerPanel.drawer-open {
-      transform: translateX(0);
-    }
+    .glossary-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .g-word { font-weight: 700; }
+    .g-meta { font-size: 0.8rem; color: var(--muted); }
+    .g-en { font-size: 0.9rem; text-align: right; }
+    .hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
   </style>
 </head>
 
-<body data-theme="light" class="min-h-screen flex flex-col pb-32 md:pb-28">
-
-  <!-- =======================================================================
-       TOP HEADER: Title, Theme Switcher, Font Size Controls, Glossary Button
-       ======================================================================= -->
-  <header class="sticky top-0 z-30 sticky-bar border-b">
-    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-      <!-- Brand / Title -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl accent-btn flex items-center justify-center font-bold text-base shadow-sm select-none" aria-hidden="true">
-          IT
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Lettore Italiano</h1>
-          <p class="text-xs leading-tight" style="color: var(--text-muted);">Tap any sentence to hear Italian</p>
-        </div>
-      </div>
-
-      <!-- Reading Comfort Controls + Glossary Trigger -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Font Size Controls (A- / A+) -->
-        <div class="flex items-center rounded-xl border p-0.5 surface-alt" role="group" aria-label="Font size">
-          <button id="fontDecreaseBtn" type="button" title="Decrease font size"
-            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg hover:opacity-80 transition">
-            A−
-          </button>
-          <button id="fontIncreaseBtn" type="button" title="Increase font size"
-            class="px-2.5 py-1.5 text-sm font-semibold rounded-lg hover:opacity-80 transition">
-            A+
-          </button>
-        </div>
-
-        <!-- Theme Switcher: Light / Sepia / Dark -->
-        <div class="flex items-center rounded-xl border p-0.5 surface-alt" role="group" aria-label="Reading theme">
-          <button data-theme-btn="light" type="button" title="Light theme"
-            class="theme-btn px-2 py-1.5 text-xs font-medium rounded-lg transition">
-            ☀️
-          </button>
-          <button data-theme-btn="sepia" type="button" title="Sepia theme"
-            class="theme-btn px-2 py-1.5 text-xs font-medium rounded-lg transition">
-            📜
-          </button>
-          <button data-theme-btn="dark" type="button" title="Dark theme"
-            class="theme-btn px-2 py-1.5 text-xs font-medium rounded-lg transition">
-            🌙
-          </button>
-        </div>
-
-        <!-- Glossary Drawer Toggle -->
-        <button id="openGlossaryBtn" type="button"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition pill-inactive">
-          <span>📖</span>
-          <span class="hidden sm:inline">Glossary</span>
-          <span class="text-xs px-1.5 py-0.5 rounded-full font-bold" style="background-color: var(--accent-soft); color: var(--accent-text);">45</span>
-        </button>
-      </div>
+<body>
+  <header>
+    <h1>🇮🇹 Lettore Italiano</h1>
+    <div class="top-controls">
+      <button id="btnFontDec" title="Smaller text">A−</button>
+      <button id="btnFontInc" title="Larger text">A+</button>
+      <button id="btnTheme">Theme</button>
+      <button id="btnGlossary">📖 Glossary (45)</button>
     </div>
-
-    <!-- Chapter Navigation Tabs -->
-    <nav class="max-w-4xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Chapters">
-      <button data-tab="part1" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
-        Parte 1
-      </button>
-      <button data-tab="part2" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
-        Parte 2
-      </button>
-      <button data-tab="part3" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
-        Parte 3
-      </button>
-      <button data-tab="custom" class="chapter-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition">
-        ✨ Paste My Own Text
-      </button>
-    </nav>
   </header>
 
-  <!-- =======================================================================
-       MAIN READING AREA
-       ======================================================================= -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="0">Parte 1</button>
+    <button class="tab-btn" data-tab="1">Parte 2</button>
+    <button class="tab-btn" data-tab="2">Parte 3</button>
+    <button class="tab-btn" data-tab="custom">✨ Paste My Own Text</button>
+  </nav>
 
-    <!-- Browser Speech Support Warning (hidden unless unsupported) -->
-    <div id="speechWarning" class="hidden mb-4 p-4 rounded-2xl border border-amber-400 bg-amber-50 text-amber-900 text-sm">
-      <strong>Note:</strong> Your browser does not appear to support the Web Speech API. Try Chrome, Edge, or Safari for built-in Italian Text-to-Speech.
+  <main>
+    <div id="readerView">
+      <p class="hint">Tap any sentence to hear it in Italian. Use the bar below to adjust speed or play continuously.</p>
+      <h2 class="chapter-title" id="chapterTitle"></h2>
+      <div id="storyContainer"></div>
     </div>
 
-    <!-- Custom Text Manager Panel (visible only on the "Paste My Own Text" tab) -->
-    <section id="customPanel" class="hidden mb-6 space-y-4">
-      <!-- Saved Custom Stories Selector -->
-      <div id="savedCustomListWrap" class="hidden surface-card rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-sm font-bold tracking-tight">My Saved Italian Texts</h2>
-          <button id="newCustomBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl accent-btn transition">
-            + Add New Text
-          </button>
-        </div>
-        <div id="savedCustomList" class="flex flex-wrap gap-2"></div>
+    <div id="customPanel" class="custom-panel">
+      <h2 class="chapter-title">Paste Your Own Italian Text</h2>
+      <input type="text" id="customTitleInput" placeholder="Chapter title (e.g., Pinocchio — Capitolo 1)" />
+      <textarea id="customTextInput" rows="8" placeholder="Paste any adapted Italian text here..."></textarea>
+      <div style="display:flex; gap:8px;">
+        <button id="btnSaveCustom" class="active">Save & Read</button>
+        <button id="btnClearCustom">Clear</button>
       </div>
-
-      <!-- Paste / Edit Form -->
-      <div id="customEditorCard" class="surface-card rounded-2xl p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold">Paste Your Own Italian Text</h2>
-            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
-              Paste any adapted chapter, article, or dialogue. It is saved locally in your browser and split into tappable sentences automatically.
-            </p>
-          </div>
-          <button id="collapseEditorBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border pill-inactive">
-            Hide Editor
-          </button>
-        </div>
-
-        <div class="space-y-3">
-          <div>
-            <label for="customTitleInput" class="block text-xs font-semibold mb-1" style="color: var(--text-muted);">Title</label>
-            <input id="customTitleInput" type="text" placeholder="e.g., Pinocchio — Capitolo 1"
-              class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
-              style="background-color: var(--bg-page); border-color: var(--border-color); color: var(--text-main);" />
-          </div>
-
-          <div>
-            <label for="customBodyInput" class="block text-xs font-semibold mb-1" style="color: var(--text-muted);">Italian Text (blank lines start new paragraphs)</label>
-            <textarea id="customBodyInput" rows="6" placeholder="Incolla qui il tuo testo italiano..."
-              class="w-full px-3.5 py-2.5 rounded-xl border text-sm leading-relaxed focus:outline-none focus:ring-2"
-              style="background-color: var(--bg-page); border-color: var(--border-color); color: var(--text-main);"></textarea>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button id="saveCustomBtn" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm font-semibold accent-btn shadow-sm transition">
-              Save &amp; Start Reading
-            </button>
-            <button id="clearCustomFormBtn" type="button"
-              class="px-3.5 py-2.5 rounded-xl text-sm font-medium border pill-inactive transition">
-              Clear
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Story Reader Card -->
-    <article id="readerCard" class="surface-card rounded-3xl p-5 sm:p-8 md:p-10">
-      <!-- Story Header -->
-      <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-6 border-b" style="border-color: var(--border-color);">
-        <div>
-          <span id="storyBadge" class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2"
-            style="background-color: var(--accent-soft); color: var(--accent-text);">
-            A2/B1 Graded Reader
-          </span>
-          <h2 id="storyTitle" class="text-xl sm:text-2xl font-bold tracking-tight">La patente — Parte 1</h2>
-          <p id="storySubtitle" class="text-xs sm:text-sm mt-0.5" style="color: var(--text-muted);">
-            Luigi Pirandello • Tap any sentence to listen
-          </p>
-        </div>
-
-        <!-- Sentence Counter & Custom Edit/Delete Actions -->
-        <div class="flex items-center gap-2">
-          <span id="sentenceProgress" class="text-xs font-medium px-2.5 py-1 rounded-lg surface-alt border">
-            0 / 0 sentences
-          </span>
-          <button id="editActiveCustomBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border pill-inactive">
-            Edit
-          </button>
-          <button id="deleteActiveCustomBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition">
-            Delete
-          </button>
-        </div>
-      </div>
-
-      <!-- Rendered Tappable Sentences Container -->
-      <div id="storyContainer" class="story-font space-y-5 leading-relaxed select-text" style="font-size: 19px; line-height: 1.85;">
-        <!-- Sentences injected dynamically by JavaScript -->
-      </div>
-
-      <!-- Bottom Chapter Helper Bar -->
-      <div class="mt-8 pt-5 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-color);">
-        <button id="openChapterGlossaryBtn" type="button"
-          class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border pill-inactive transition flex items-center gap-1.5">
-          <span>📖</span>
-          <span>Review Chapter Glossary</span>
-        </button>
-
-        <div class="flex items-center gap-2">
-          <button id="prevChapterBtn" type="button"
-            class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border pill-inactive transition">
-            ← Previous
-          </button>
-          <button id="nextChapterBtn" type="button"
-            class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl accent-btn transition">
-            Next →
-          </button>
-        </div>
-      </div>
-    </article>
+    </div>
   </main>
 
-  <!-- =======================================================================
-       STICKY BOTTOM PLAYBACK BAR: Play All, Stop, Speed Pills, Voice Selector
-       ======================================================================= -->
-  <footer class="fixed bottom-0 inset-x-0 z-30 sticky-bar border-t shadow-lg">
-    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-
-      <!-- Row 1 (Mobile) / Left (Desktop): Play All + Stop + Speed Pills -->
-      <div class="flex items-center justify-between sm:justify-start gap-2">
-        <div class="flex items-center gap-1.5">
-          <button id="playAllBtn" type="button"
-            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold accent-btn shadow-sm transition active:scale-95">
-            <span id="playAllIcon">▶</span>
-            <span id="playAllLabel">Play All</span>
-          </button>
-          <button id="stopBtn" type="button"
-            class="flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border pill-inactive transition active:scale-95"
-            title="Stop audio">
-            <span>■</span>
-            <span class="hidden xs:inline">Stop</span>
-          </button>
-        </div>
-
-        <!-- Speed Preset Pills (default 0.85x) -->
-        <div class="flex items-center gap-1" role="group" aria-label="Playback speed">
-          <button data-speed="0.7" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">0.70x</button>
-          <button data-speed="0.85" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">0.85x</button>
-          <button data-speed="1" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">1.0x</button>
-          <button data-speed="1.15" type="button" class="speed-pill px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">1.15x</button>
-        </div>
-      </div>
-
-      <!-- Row 2 (Mobile) / Right (Desktop): Italian Voice Selector -->
-      <div class="flex items-center gap-2 min-w-0">
-        <label for="voiceSelect" class="text-xs font-semibold shrink-0" style="color: var(--text-muted);">
-          🎙️ Voice:
-        </label>
-        <select id="voiceSelect"
-          class="flex-1 sm:w-56 md:w-64 truncate text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-2"
-          style="background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-main);">
-          <option value="">Loading Italian voices...</option>
-        </select>
-      </div>
+  <div class="audio-bar">
+    <button id="btnPlayAll" class="active">▶ Play All</button>
+    <button id="btnStop">⏹ Stop</button>
+    <div class="speed-group">
+      <button class="speed-btn" data-rate="0.7">0.70x</button>
+      <button class="speed-btn active" data-rate="0.85">0.85x</button>
+      <button class="speed-btn" data-rate="1">1.0x</button>
+      <button class="speed-btn" data-rate="1.15">1.15x</button>
     </div>
-  </footer>
+    <select id="voiceSelect" aria-label="Italian Voice"></select>
+  </div>
 
-  <!-- =======================================================================
-       INTERACTIVE B1 GLOSSARY SLIDE-OVER DRAWER
-       ======================================================================= -->
-  <div id="glossaryOverlay" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-200" aria-hidden="true"></div>
-
-  <aside id="glossaryDrawerPanel"
-    class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md surface-card border-l flex flex-col drawer-closed"
-    aria-label="Interactive B1 Italian Glossary">
-
-    <!-- Drawer Header -->
-    <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
-      <div>
-        <h2 class="text-base font-bold">B1 Italian Glossary</h2>
-        <p class="text-xs" style="color: var(--text-muted);">Tap any word to hear pronunciation</p>
+  <div id="glossaryOverlay" class="glossary-overlay">
+    <div class="glossary-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Glossario B1 (Tap to Hear)</h3>
+        <button id="btnCloseGlossary">✕ Close</button>
       </div>
-      <button id="closeGlossaryBtn" type="button"
-        class="w-9 h-9 rounded-xl border pill-inactive flex items-center justify-center text-sm font-bold">
-        ✕
-      </button>
+      <input type="text" id="glossarySearch" placeholder="Search Italian or English..." />
+      <div style="display:flex; gap:6px;">
+        <button class="g-filter active" data-part="all">All</button>
+        <button class="g-filter" data-part="1">Part 1</button>
+        <button class="g-filter" data-part="2">Part 2</button>
+        <button class="g-filter" data-part="3">Part 3</button>
+      </div>
+      <div id="glossaryList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
+  </div>
 
-    <!-- Filter Pills & Search -->
-    <div class="p-3 border-b space-y-2.5"
+  <script>
+    const CHAPTERS = [
+      {
+        title: "La patente — Parte 1",
+        paragraphs: [
+          "Il giudice D’Andrea era un uomo magro, pallido e molto serio. Prendeva il suo lavoro con grande responsabilità e spesso, di notte, non riusciva a dormire perché pensava ai casi difficili del tribunale.",
+          "Da circa una settimana, sulla sua scrivania c’era un fascicolo che lo preoccupava moltissimo. Non riusciva a trovare una soluzione giusta. Quel fascicolo conteneva una denuncia per diffamazione presentata da un certo Rosario Chiàrchiaro contro due giovani del paese, tra cui il figlio del sindaco.",
+          "Qual era il problema? In tutto il paese circolava una voce terribile: tutti dicevano che Rosario Chiàrchiaro era uno «iettatore», cioè una persona che porta sfortuna. Quando Chiàrchiaro passava per strada, la gente si fermava, cambiava marciapiede o faceva gesti scaramantici di nascosto. Per colpa di questa fama assurda, il pover’uomo aveva perso il lavoro, non aveva più soldi per mantenere la sua famiglia e nessuno voleva più stargli vicino.",
+          "Un giorno, quei due giovani avevano incontrato Chiàrchiaro in piazza e avevano fatto un gesto contro la sfortuna proprio davanti a lui, facendosi vedere da tutti. A quel punto, Chiàrchiaro si era stancato e aveva deciso di portarli in tribunale.",
+          "Il giudice D’Andrea ha riletto le carte ancora una volta e ha sospirato. Sapeva bene che quel processo sarebbe stato un disastro. Se il processo fosse iniziato, nessuno avrebbe mai testimoniato a favore di Chiàrchiaro, perché tutti in paese credevano davvero alla sua sfortuna. I due ragazzi sarebbero stati assolti, e Chiàrchiaro sarebbe stato umiliato ancora di più.",
+          "Così, il giudice ha avuto un’idea: prima di aprire il processo, ha deciso di chiamare Chiàrchiaro nel suo ufficio per parlargli da solo e convincerlo a ritirare la denuncia."
+        ]
+      },
+      {
+        title: "La patente — Parte 2",
+        paragraphs: [
+          "Il giorno dopo, l’usciere ha bussato alla porta dell’ufficio e ha annunciato l’arrivo di Rosario Chiàrchiaro.",
+          "Quando l’uomo è entrato nella stanza, il giudice D’Andrea è rimasto senza parole. Chiàrchiaro sembrava essersi trasformato apposta in una maschera spaventosa. Indossava un vecchio abito nero, tutto consumato, che gli stava troppo largo. Aveva lasciato crescere una barba lunga e disordinata, portava un paio di grossi occhiali scuri e teneva in mano una canna di bambù. Si muoveva lentamente, con un’espressione fredda e minacciosa.",
+          "Il giudice ha provato una profonda tristezza. Si è alzato subito dalla scrivania, gli ha sorriso con gentilezza e gli ha indicato una sedia.",
+          "«Si accomodi, signor Chiàrchiaro. La prego, si sieda» ha detto il giudice con voce calma.",
+          "Chiàrchiaro non ha risposto al sorriso. Si è seduto rigidamente, ha appoggiato le mani sul bastone e ha fissato il giudice dietro gli occhiali scuri.",
+          "«Signor giudice» ha detto con tono secco, «perché mi ha chiamato qui? Il processo deve iniziare subito!»",
+          "D’Andrea ha cercato di mantenere la calma e ha parlato con sincerità: «Caro Chiàrchiaro, io voglio solo aiutarla. Ho letto bene la sua denuncia e capisco la sua rabbia. Quello che le stanno facendo è ingiusto e crudele. Ma devo essere onesto con lei: questo processo è una trappola. Se andiamo in aula, i testimoni avranno paura di difenderla, i giudici assolveranno i due ragazzi, e lei uscirà dal tribunale ancora più distrutto di prima. Mi ascolti: ritiri la denuncia.»",
+          "A quelle parole, Chiàrchiaro ha sorriso per la prima volta, ma era un sorriso amaro e pieno di ironia. Si è alzato in piedi e ha battuto il bastone sul pavimento.",
+          "«Lei non ha capito niente, signor giudice!» ha esclamato. «Io non voglio che quei due ragazzi siano condannati! Anzi, io spero proprio che vengano assolti!»",
+          "Il giudice lo ha guardato completamente confuso. «Ma… come sarebbe a dire? Allora perché li ha denunciati?»",
+          "Chiàrchiaro si è avvicinato alla scrivania e ha risposto con voce ferma: «Perché voglio che il tribunale riconosca ufficialmente il mio potere. Tutti dicono che porto sfortuna? Bene! Io voglio la mia patente! Una patente ufficiale di iettatore, con tanto di timbro dello Stato!»"
+        ]
+      },
+      {
+        title: "La patente — Parte 3: Il finale",
+        paragraphs: [
+          "Il giudice D’Andrea è rimasto sconvolto. Si è tolto gli occhiali e ha guardato Chiàrchiaro con pietà.",
+          "«Ma lei è impazzito, pover’uomo!» ha detto a bassa voce. «Come può chiedere una cosa così assurda?»",
+          "«Io non sono pazzo, signor giudice! Sono disperato!» ha risposto Chiàrchiaro, battendo una mano sul petto. «Questa gente ignorante mi ha distrutto la vita. Ho perso il lavoro, le mie figlie non riescono a sposarsi e a casa mia si soffre la fame. Ho provato a difendermi, ma è impossibile combattere contro la stupidità umana. Allora ho deciso di usare questa stupidità a mio favore!»",
+          "Chiàrchiaro ha fatto un passo avanti e ha spiegato il suo piano con una logica fredda e perfetta:",
+          "«Se il tribunale assolve i due ragazzi perché riconosce che io porto davvero sfortuna, quella sentenza diventerà la mia patente ufficiale. La metterò in tasca e comincerò il mio nuovo mestiere! Andrò davanti ai negozi, ai caffè e agli uffici del paese. Mi fermerò davanti alle vetrine con questi occhiali scuri e questa barba. I commercianti, pieni di paura, mi pagheranno subito una tassa pur di farmi andarsene via! Così, finalmente, potrò dare da mangiare alla mia famiglia.»",
+          "Il giudice non riusciva a trovare le parole. Guardava quell’uomo e capiva che, dietro quella maschera ridicola, c’era una tragedia immensa.",
+          "Proprio in quel momento di silenzio, è successo qualcosa di incredibile. Sul davanzale della finestra dell’ufficio c’era una piccola gabbia con dentro un cardellino, l’uccellino a cui il giudice voleva molto bene. All’improvviso, il cardellino ha fatto un piccolo verso, è caduto sul fondo della gabbia ed è morto.",
+          "Nella stanza è calato il gelo. Il giudice è rimasto immobile, pallido come un morto.",
+          "Chiàrchiaro si è voltato lentamente verso la finestra, ha indicato la gabbia con il suo bastone di bambù e ha sorriso con trionfo.",
+          "«Ha visto, signor giudice?» ha detto con voce calma. «Non ho dovuto fare niente! Ecco la prova! Adesso prepari subito il processo… e mi dia la mia patente!»"
+        ]
+      }
+    ];
+
+    const GLOSSARY = [
+      { p: 1, it: "il giudice", cat: "sostantivo", en: "the judge" },
+      { p: 1, it: "il tribunale", cat: "sostantivo", en: "the court / courthouse" },
+      { p: 1, it: "il fascicolo", cat: "sostantivo", en: "the case file / dossier" },
+      { p: 1, it: "la denuncia", cat: "sostantivo", en: "the formal complaint / lawsuit" },
+      { p: 1, it: "la diffamazione", cat: "sostantivo", en: "defamation / slander" },
+      { p: 1, it: "il sindaco", cat: "sostantivo", en: "the mayor" },
+      { p: 1, it: "la voce", cat: "espressione", en: "rumor (circolare una voce)" },
+      { p: 1, it: "la sfortuna", cat: "sostantivo", en: "bad luck" },
+      { p: 1, it: "il marciapiede", cat: "sostantivo", en: "the pavement / sidewalk" },
+      { p: 1, it: "scaramantico", cat: "aggettivo", en: "superstitious" },
+      { p: 1, it: "di nascosto", cat: "avverbio", en: "secretly / on the sly" },
+      { p: 1, it: "mantenere", cat: "verbo", en: "to support / provide for" },
+      { p: 1, it: "sospirare", cat: "verbo", en: "to sigh" },
+      { p: 1, it: "testimoniare", cat: "verbo", en: "to testify / bear witness" },
+      { p: 1, it: "ritirare", cat: "verbo", en: "to withdraw / drop (a charge)" },
+      { p: 2, it: "l’usciere", cat: "sostantivo", en: "the usher / court attendant" },
+      { p: 2, it: "bussare", cat: "verbo", en: "to knock (on a door)" },
+      { p: 2, it: "apposta", cat: "avverbio", en: "on purpose / deliberately" },
+      { p: 2, it: "spaventoso", cat: "aggettivo", en: "frightening / scary" },
+      { p: 2, it: "consumato", cat: "aggettivo", en: "worn out / threadbare" },
+      { p: 2, it: "disordinato", cat: "aggettivo", en: "messy / unkempt" },
+      { p: 2, it: "minaccioso", cat: "aggettivo", en: "threatening / menacing" },
+      { p: 2, it: "accomodarsi", cat: "verbo", en: "to take a seat" },
+      { p: 2, it: "fissare", cat: "verbo", en: "to stare at" },
+      { p: 2, it: "la trappola", cat: "sostantivo", en: "the trap" },
+      { p: 2, it: "l’aula", cat: "sostantivo", en: "the courtroom" },
+      { p: 2, it: "assolvere", cat: "verbo", en: "to acquit / find not guilty" },
+      { p: 2, it: "amaro", cat: "aggettivo", en: "bitter" },
+      { p: 2, it: "condannare", cat: "verbo", en: "to convict / sentence" },
+      { p: 2, it: "il timbro", cat: "sostantivo", en: "the official stamp / seal" },
+      { p: 3, it: "sconvolto", cat: "aggettivo", en: "shocked / deeply shaken" },
+      { p: 3, it: "la pietà", cat: "sostantivo", en: "pity / compassion" },
+      { p: 3, it: "impazzire", cat: "verbo", en: "to go mad" },
+      { p: 3, it: "soffrire la fame", cat: "espressione", en: "to go hungry / starve" },
+      { p: 3, it: "la sentenza", cat: "sostantivo", en: "the verdict / court ruling" },
+      { p: 3, it: "il mestiere", cat: "sostantivo", en: "the trade / profession" },
+      { p: 3, it: "la vetrina", cat: "sostantivo", en: "the shop window" },
+      { p: 3, it: "il commerciante", cat: "sostantivo", en: "the shopkeeper / merchant" },
+      { p: 3, it: "la tassa", cat: "sostantivo", en: "the tax / fee" },
+      { p: 3, it: "andarsene", cat: "verbo", en: "to leave / go away" },
+      { p: 3, it: "il davanzale", cat: "sostantivo", en: "the windowsill" },
+      { p: 3, it: "la gabbia", cat: "sostantivo", en: "the cage" },
+      { p: 3, it: "il cardellino", cat: "sostantivo", en: "the goldfinch" },
+      { p: 3, it: "all’improvviso", cat: "avverbio", en: "suddenly" },
+      { p: 3, it: "la prova", cat: "sostantivo", en: "the proof / evidence" }
+    ];
+
+    let currentRate = 0.85;
+    let voices = [];
+    let isPlayingAll = false;
+    let sentenceEls = [];
+    let currentTab = "0";
+    let glossaryPart = "all";
+
+    const themes = ["light", "sepia", "dark"];
+    let themeIdx = themes.indexOf(localStorage.getItem("it_theme") || "light");
+    if (themeIdx < 0) themeIdx = 0;
+    let fontSize = parseInt(localStorage.getItem("it_font") || "19", 10);
+
+    function applyPrefs() {
+      document.documentElement.setAttribute("data-theme", themes[themeIdx]);
+      document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      localStorage.setItem("it_theme", themes[themeIdx]);
+      localStorage.setItem("it_font", fontSize);
+    }
+
+    function loadVoices() {
+      const all = speechSynthesis.getVoices();
+      voices = all.filter(v => v.lang.toLowerCase().startsWith("it"));
+      const sel = document.getElementById("voiceSelect");
+      sel.innerHTML = "";
+      if (!voices.length) {
+        const opt = document.createElement("option");
+        opt.textContent = "Default Italian (it-IT)";
+        sel.appendChild(opt);
+        return;
+      }
+      voices.forEach((v, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = v.name.replace("Google ", "");
+        sel.appendChild(opt);
+      });
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    function speakText(text, onEnd) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "it-IT";
+      u.rate = currentRate;
+      const idx = document.getElementById("voiceSelect").value;
+      if (voices[idx]) u.voice = voices[idx];
+      if (onEnd) u.onend = onEnd;
+      speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      isPlayingAll = false;
+      speechSynthesis.cancel();
+      document.querySelectorAll(".sentence.speaking").forEach(el => el.classList.remove("speaking"));
+    }
+
+    function splitSentences(text) {
+      return text.match(/[^.!?]+[.!?]+[»”"']*/g) || [text];
+    }
+
+    function renderChapter(title, paragraphs) {
+      stopSpeech();
+      document.getElementById("readerView").style.display = "block";
+      document.getElementById("customPanel").classList.remove("show");
+      document.getElementById("chapterTitle").textContent = title;
+      const container = document.getElementById("storyContainer");
+      container.innerHTML = "";
+      sentenceEls = [];
+
+      paragraphs.forEach(pText => {
+        if (!pText.trim()) return;
+        const p = document.createElement("p");
+        p.className = "paragraph";
+        splitSentences(pText.trim()).forEach(sText => {
+          const span = document.createElement("span");
+          span.className = "sentence";
+          span.textContent = sText.trim() + " ";
+          span.addEventListener("click", () => {
+            stopSpeech();
+            span.classList.add("speaking");
+            speakText(sText.trim(), () => span.classList.remove("speaking"));
+          });
+          p.appendChild(span);
+          sentenceEls.push(span);
+        });
+        container.appendChild(p);
+      });
+    }
+
+    function playFrom(index) {
+      if (!isPlayingAll || index >= sentenceEls.length) {
+        stopSpeech();
+        return;
+      }
+      document.querySelectorAll(".sentence.speaking").forEach(el => el.classList.remove("speaking"));
+      const el = sentenceEls[index];
+      el.classList.add("speaking");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      speakText(el.textContent.trim(), () => playFrom(index + 1));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        if (currentTab === "custom") {
+          stopSpeech();
+          const savedText = localStorage.getItem("it_custom_text") || "";
+          const savedTitle = localStorage.getItem("it_custom_title") || "My Custom Text";
+          document.getElementById("customTitleInput").value = savedTitle;
+          document.getElementById("customTextInput").value = savedText;
+          document.getElementById("readerView").style.display = "none";
+          document.getElementById("customPanel").classList.add("show");
+        } else {
+          const ch = CHAPTERS[parseInt(currentTab, 10)];
+          renderChapter(ch.title, ch.paragraphs);
+        }
+      });
+    });
+
+    document.getElementById("btnSaveCustom").addEventListener("click", () => {
+      const title = document.getElementById("customTitleInput").value.trim() || "My Custom Text";
+      const text = document.getElementById("customTextInput").value.trim();
+      if (!text) return;
+      localStorage.setItem("it_custom_title", title);
+      localStorage.setItem("it_custom_text", text);
+      renderChapter(title, text.split(/\n+/));
+    });
+
+    document.getElementById("btnClearCustom").addEventListener("click", () => {
+      document.getElementById("customTitleInput").value = "";
+      document.getElementById("customTextInput").value = "";
+      localStorage.removeItem("it_custom_title");
+      localStorage.removeItem("it_custom_text");
+    });
+
+    document.getElementById("btnPlayAll").addEventListener("click", () => {
+      if (!sentenceEls.length) return;
+      isPlayingAll = true;
+      playFrom(0);
+    });
+    document.getElementById("btnStop").addEventListener("click", stopSpeech);
+
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRate = parseFloat(btn.dataset.rate);
+      });
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      applyPrefs();
+    });
+    document.getElementById("btnFontInc").addEventListener("click", () => {
+      fontSize = Math.min(28, fontSize + 2);
+      applyPrefs();
+    });
+    document.getElementById("btnFontDec").addEventListener("click", () => {
+      fontSize = Math.max(14, fontSize - 2);
+      applyPrefs();
+    });
+
+    function renderGlossary() {
+      const q = document.getElementById("glossarySearch").value.toLowerCase();
+      const list = document.getElementById("glossaryList");
+      list.innerHTML = "";
+      GLOSSARY.filter(item => {
+        const matchPart = glossaryPart === "all" || String(item.p) === glossaryPart;
+        const matchQ = item.it.toLowerCase().includes(q) || item.en.toLowerCase().includes(q);
+        return matchPart && matchQ;
+      }).forEach(item => {
+        const div = document.createElement("div");
+        div.className = "glossary-item";
+        div.innerHTML = `<div><div class="g-word">${item.it}</div><div class="g-meta">Part ${item.p} · ${item.cat}</div></div><div class="g-en">${item.en}</div>`;
+        div.addEventListener("click", () => speakText(item.it));
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("btnGlossary").addEventListener("click", () => {
+      document.getElementById("glossaryOverlay").classList.add("open");
+      renderGlossary();
+    });
+    document.getElementById("btnCloseGlossary").addEventListener("click", () => {
+      document.getElementById("glossaryOverlay").classList.remove("open");
+    });
+    document.getElementById("glossarySearch").addEventListener("input", renderGlossary);
+    document.querySelectorAll(".g-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".g-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        glossaryPart = btn.dataset.part;
+        renderGlossary();
+      });
+    });
+
+    applyPrefs();
+    renderChapter(CHAPTERS[0].title, CHAPTERS[0].paragraphs);
+  </script>
+</body>
+</html>
